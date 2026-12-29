@@ -1,10 +1,9 @@
-
 name: Criar APK LUNEXIA
 
 on:
   push:
     branches:
-      - principal
+      - main
   workflow_dispatch:
 
 permissions:
