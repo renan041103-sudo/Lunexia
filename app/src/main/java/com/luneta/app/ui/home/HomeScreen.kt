@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
@@ -19,15 +20,16 @@ import com.luneta.app.domain.CatalogCategory
 import com.luneta.app.domain.CatalogItem
 import com.luneta.app.domain.CatalogRepository
 import com.luneta.app.ui.components.CinematicBanner
+import com.luneta.app.ui.components.CatalogItemCard
 import com.luneta.app.ui.components.EmptyCatalogCard
 import com.luneta.app.ui.components.SectionHeader
 import com.luneta.app.ui.theme.LunexiaMuted
-import com.luneta.app.ui.theme.LunexiaText
 
 @Composable
 fun HomeScreen(
     catalogRepository: CatalogRepository,
     onExplore: () -> Unit,
+    onItemSelected: (CatalogItem) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     LazyColumn(
@@ -46,7 +48,11 @@ fun HomeScreen(
             )
         }
         items(CatalogCategory.entries, key = { it.name }) { category ->
-            CatalogSection(category = category, catalogRepository = catalogRepository)
+            CatalogSection(
+                category = category,
+                catalogRepository = catalogRepository,
+                onItemSelected = onItemSelected,
+            )
         }
     }
 }
@@ -55,6 +61,7 @@ fun HomeScreen(
 private fun CatalogSection(
     category: CatalogCategory,
     catalogRepository: CatalogRepository,
+    onItemSelected: (CatalogItem) -> Unit,
 ) {
     val items by catalogRepository.observeItems(category).collectAsState(initial = emptyList())
     androidx.compose.foundation.layout.Column(
@@ -74,27 +81,12 @@ private fun CatalogSection(
                 }
             } else {
                 items(items, key = CatalogItem::id) { catalogItem ->
-                    CatalogItemCard(catalogItem)
+                    CatalogItemCard(
+                        item = catalogItem,
+                        onClick = { onItemSelected(catalogItem) },
+                        modifier = Modifier.width(152.dp),
+                    )
                 }
-            }
-        }
-    }
-}
-
-@Composable
-private fun CatalogItemCard(item: CatalogItem) {
-    androidx.compose.material3.Card(
-        modifier = Modifier
-            .fillMaxWidth(0.72f)
-            .padding(bottom = 2.dp),
-    ) {
-        androidx.compose.foundation.layout.Column(
-            modifier = Modifier.padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            Text(item.title, color = LunexiaText, fontSize = 16.sp)
-            if (item.synopsis.isNotBlank()) {
-                Text(item.synopsis, color = LunexiaMuted, fontSize = 13.sp)
             }
         }
     }

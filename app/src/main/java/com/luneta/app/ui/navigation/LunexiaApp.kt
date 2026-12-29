@@ -1,6 +1,6 @@
 package com.luneta.app.ui.navigation
 
-import androidx.compose.foundation.layout.Box
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -25,7 +25,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.luneta.app.data.EmptyCatalogRepository
+import com.luneta.app.domain.CatalogItem
 import com.luneta.app.domain.CatalogRepository
+import com.luneta.app.ui.details.DetailsScreen
 import com.luneta.app.ui.home.HomeScreen
 import com.luneta.app.ui.theme.LunexiaBackground
 import com.luneta.app.ui.theme.LunexiaPurple
@@ -36,11 +38,16 @@ fun LunexiaApp(
     isTelevision: Boolean,
     catalogRepository: CatalogRepository = EmptyCatalogRepository(),
 ) {
-    var selectedDestinationName by rememberSaveable {
-        mutableStateOf(AppDestination.HOME.name)
+    var navigationState by rememberSaveable(stateSaver = AppNavigationState.Saver) {
+        mutableStateOf(AppNavigationState())
     }
-    val selectedDestination = AppDestination.valueOf(selectedDestinationName)
-    val onDestinationSelected: (AppDestination) -> Unit = { selectedDestinationName = it.name }
+    val selectedDestination = navigationState.destination
+    val onDestinationSelected: (AppDestination) -> Unit = {
+        navigationState = navigationState.selectDestination(it)
+    }
+    val onBackFromDetails = { navigationState = navigationState.goBack() }
+
+    BackHandler(enabled = navigationState.selectedItem != null, onBack = onBackFromDetails)
 
     if (isTelevision) {
         Row(modifier = Modifier.fillMaxSize()) {
@@ -67,6 +74,9 @@ fun LunexiaApp(
                 destination = selectedDestination,
                 catalogRepository = catalogRepository,
                 onExplore = { onDestinationSelected(AppDestination.SEARCH) },
+                selectedItem = navigationState.selectedItem,
+                onItemSelected = { navigationState = navigationState.openDetails(it) },
+                onBack = onBackFromDetails,
                 modifier = Modifier.weight(1f),
             )
         }
@@ -74,14 +84,16 @@ fun LunexiaApp(
         Scaffold(
             containerColor = LunexiaBackground,
             bottomBar = {
-                NavigationBar(containerColor = LunexiaBackground) {
-                    AppDestination.entries.forEach { destination ->
-                        NavigationBarItem(
-                            selected = selectedDestination == destination,
-                            onClick = { onDestinationSelected(destination) },
-                            icon = { androidx.compose.material3.Icon(destination.icon, destination.title) },
-                            label = { Text(destination.title) },
-                        )
+                if (navigationState.selectedItem == null) {
+                    NavigationBar(containerColor = LunexiaBackground) {
+                        AppDestination.entries.forEach { destination ->
+                            NavigationBarItem(
+                                selected = selectedDestination == destination,
+                                onClick = { onDestinationSelected(destination) },
+                                icon = { androidx.compose.material3.Icon(destination.icon, destination.title) },
+                                label = { Text(destination.title) },
+                            )
+                        }
                     }
                 }
             },
@@ -90,6 +102,9 @@ fun LunexiaApp(
                 destination = selectedDestination,
                 catalogRepository = catalogRepository,
                 onExplore = { onDestinationSelected(AppDestination.SEARCH) },
+                selectedItem = navigationState.selectedItem,
+                onItemSelected = { navigationState = navigationState.openDetails(it) },
+                onBack = onBackFromDetails,
                 modifier = Modifier
                     .fillMaxSize()
                     .padding(innerPadding),
@@ -103,12 +118,21 @@ private fun DestinationContent(
     destination: AppDestination,
     catalogRepository: CatalogRepository,
     onExplore: () -> Unit,
+    selectedItem: CatalogItem?,
+    onItemSelected: (CatalogItem) -> Unit,
+    onBack: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    if (selectedItem != null) {
+        DetailsScreen(item = selectedItem, onBack = onBack, modifier = modifier)
+        return
+    }
+
     when (destination) {
         AppDestination.HOME -> HomeScreen(
             catalogRepository = catalogRepository,
             onExplore = onExplore,
+            onItemSelected = onItemSelected,
             modifier = modifier,
         )
 
