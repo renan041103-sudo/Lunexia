@@ -14,5 +14,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "Luneta"
+rootProject.name = "Lunexia"
 include(":app")

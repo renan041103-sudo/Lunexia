@@ -1,54 +1,48 @@
-# Luneta
+# LUNEXIA
 
 Plataforma de streaming para Android e Google TV, desenvolvida em Kotlin e Jetpack Compose.
 
-## Estado atual (v0.1.0)
+## Estado atual
 
-- Navegação adaptada para celular (barra inferior) e Google TV (menu lateral e foco por controle remoto).
-- Tela inicial provisória e repositório de catálogo vazio.
-- Nenhum filme ou série demonstrativo é apresentado como conteúdo real.
-- Player, backend, legendas, perfis, banners, publicidade e administração permanecem fora desta etapa.
+- Tela inicial com identidade preta, roxa e vermelha, banner cinematográfico e seções para filmes, séries, animações e continuar assistindo.
+- Navegação para Início, Buscar, Minha lista e Perfil, adaptada para celular e Google TV.
+- O catálogo começa vazio; nenhum filme ou série demonstrativo é apresentado como conteúdo real.
+- Os contratos de dados, autenticação e reprodução estão isolados para futuras integrações com Google Drive, autenticação e Media3. Essas integrações ainda não estão habilitadas.
 
 ## Requisitos
 
 - JDK 17.
 - Android SDK 35.
-- Gradle Wrapper 8.9 (incluído no repositório após o primeiro bootstrap do workflow).
+- Gradle Wrapper 8.9.
 
 ## Compilar localmente
 
-Depois de adicionar ao repositório os arquivos oficiais publicados no artefato `gradle-wrapper` do GitHub Actions:
+Com o Android SDK 35 configurado:
 
 ```bash
-./gradlew assembleDebug
-```
-
-No Windows:
-
-```bat
-gradlew.bat assembleDebug
+./gradlew :app:assembleDebug
 ```
 
 Executar os testes unitários:
 
 ```bash
-./gradlew testDebugUnitTest
+./gradlew :app:testDebugUnitTest
 ```
 
-O APK de debug é publicado pelo GitHub Actions em **Actions → execução → Artifacts → luneta-apk**.
+O APK de debug é publicado pelo GitHub Actions em **Actions → execução → Artifacts → LUNEXIA-APK**.
 
 ## Estrutura principal
 
 ```text
 app/src/main/java/com/luneta/app/
-├── core/       # Detecção de tipo de dispositivo e recursos centrais
-├── data/       # Implementações de repositórios
-├── domain/     # Modelos e contratos de negócio
+├── core/       # Detecção de tipo de dispositivo
+├── data/       # Repositórios e fontes de dados
+├── domain/     # Modelos e contratos de catálogo, autenticação e reprodução
 └── ui/
-    ├── components/
-    ├── home/
-    ├── navigation/
-    └── theme/
+    ├── components/ # Banner e componentes compartilhados
+    ├── home/       # Tela inicial e seções do catálogo
+    ├── navigation/ # Navegação por celular e Google TV
+    └── theme/      # Tema LUNEXIA
 
 app/src/test/   # Testes unitários locais
 app/src/androidTest/ # Reservado para testes instrumentados
