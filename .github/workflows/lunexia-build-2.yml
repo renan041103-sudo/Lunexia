@@ -5,14 +5,14 @@ on:
   workflow_dispatch:
   push:
     branches:
-      - feature/lunexia-catalog-020
+      - feature/lunexia-auth-040
 
 permissions:
   contents: read
 
 jobs:
   build:
-    name: Testar e compilar APK
+    name: Gerar SHA, testar e compilar APK
     runs-on: ubuntu-latest
     timeout-minutes: 30
 
@@ -34,6 +34,9 @@ jobs:
           echo "ANDROID_HOME=$ANDROID_HOME"
           java -version
           ./gradlew --version
+
+      - name: Gerar impressões digitais SHA-1 e SHA-256
+        run: ./gradlew --no-daemon signingReport
 
       - name: Testar e compilar APK
         run: ./gradlew --no-daemon --stacktrace testDebugUnitTest assembleDebug
