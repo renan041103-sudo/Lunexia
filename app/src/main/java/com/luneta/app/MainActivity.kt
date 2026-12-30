@@ -1,5 +1,6 @@
 package com.luneta.app
 
+import android.app.Activity
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -8,13 +9,22 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
+import androidx.credentials.CredentialManager
+import androidx.credentials.CustomCredential
+import androidx.credentials.GetCredentialRequest
+import androidx.credentials.exceptions.GetCredentialException
+import com.google.android.libraries.identity.googleid.GetGoogleIdOption
+import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential
 import com.google.firebase.auth.FirebaseAuth
+import com.google.firebase.auth.GoogleAuthProvider
 import com.luneta.app.core.DeviceProfile
 import com.luneta.app.ui.navigation.LunexiaApp
 import com.luneta.app.ui.theme.LunexiaTheme
+import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -54,6 +64,12 @@ fun AuthenticationScreen(isTelevision: Boolean) {
 
 @Composable
 fun LoginScreen(auth: FirebaseAuth) {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val credentialManager = remember {
+        CredentialManager.create(context)
+    }
+
     var email by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
     var isRegister by remember { mutableStateOf(false) }
@@ -79,7 +95,77 @@ fun LoginScreen(auth: FirebaseAuth) {
             style = MaterialTheme.typography.headlineSmall
         )
 
-        Spacer(modifier = Modifier.height(24.dp))
+        Spacer(modifier = Modifier.height(20.dp))
+
+        OutlinedButton(
+            onClick = {
+                scope.launch {
+                    isLoading = true
+                    message = ""
+
+                    try {
+                        val googleOption = GetGoogleIdOption.Builder()
+                            .setFilterByAuthorizedAccounts(false)
+                            .setServerClientId(
+                                context.getString(R.string.default_web_client_id)
+                            )
+                            .setAutoSelectEnabled(false)
+                            .build()
+
+                        val request = GetCredentialRequest.Builder()
+                            .addCredentialOption(googleOption)
+                            .build()
+
+                        val result = credentialManager.getCredential(
+                            context = context as Activity,
+                            request = request
+                        )
+
+                        val credential = result.credential
+
+                        if (
+                            credential is CustomCredential &&
+                            credential.type == GoogleIdTokenCredential.TYPE_GOOGLE_ID_TOKEN_CREDENTIAL
+                        ) {
+                            val googleCredential =
+                                GoogleIdTokenCredential.createFrom(credential.data)
+
+                            val firebaseCredential =
+                                GoogleAuthProvider.getCredential(
+                                    googleCredential.idToken,
+                                    null
+                                )
+
+                            auth.signInWithCredential(firebaseCredential)
+                                .addOnCompleteListener { task ->
+                                    isLoading = false
+                                    if (!task.isSuccessful) {
+                                        message = task.exception?.localizedMessage
+                                            ?: "Não foi possível entrar com Google."
+                                    }
+                                }
+                        } else {
+                            isLoading = false
+                            message = "Não foi possível obter a conta Google."
+                        }
+                    } catch (e: GetCredentialException) {
+                        isLoading = false
+                        message = e.localizedMessage
+                            ?: "Não foi possível selecionar a conta Google."
+                    } catch (e: Exception) {
+                        isLoading = false
+                        message = e.localizedMessage
+                            ?: "Ocorreu um erro ao entrar com Google."
+                    }
+                }
+            },
+            enabled = !isLoading,
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Text("Continuar com Google")
+        }
+
+        Spacer(modifier = Modifier.height(20.dp))
 
         OutlinedTextField(
             value = email,
