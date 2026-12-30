@@ -17,7 +17,7 @@ import androidx.credentials.CredentialManager
 import androidx.credentials.CustomCredential
 import androidx.credentials.GetCredentialRequest
 import androidx.credentials.exceptions.GetCredentialException
-import com.google.android.libraries.identity.googleid.GetGoogleIdOption
+import com.google.android.libraries.identity.googleid.GetSignInWithGoogleOption
 import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.GoogleAuthProvider
@@ -104,13 +104,10 @@ fun LoginScreen(auth: FirebaseAuth) {
                     message = ""
 
                     try {
-                        val googleOption = GetGoogleIdOption.Builder()
-                            .setFilterByAuthorizedAccounts(false)
-                            .setServerClientId(
+                        val googleOption =
+                            GetSignInWithGoogleOption.Builder(
                                 context.getString(R.string.default_web_client_id)
-                            )
-                            .setAutoSelectEnabled(false)
-                            .build()
+                            ).build()
 
                         val request = GetCredentialRequest.Builder()
                             .addCredentialOption(googleOption)
