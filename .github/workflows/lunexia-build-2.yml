@@ -17,7 +17,7 @@ jobs:
     timeout-minutes: 30
 
     env:
-      ANDROID_KEYSTORE_PATH: ${{ runner.temp }}/lunexia-release.p12
+      ANDROID_KEYSTORE_PATH: ${{ github.workspace }}/lunexia-release.p12
       ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
       ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
       ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
