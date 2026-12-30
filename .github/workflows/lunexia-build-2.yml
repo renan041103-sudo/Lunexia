@@ -12,9 +12,15 @@ permissions:
 
 jobs:
   build:
-    name: Gerar SHA, testar e compilar APK
+    name: Testar e compilar APK LUNEXIA
     runs-on: ubuntu-latest
     timeout-minutes: 30
+
+    env:
+      ANDROID_KEYSTORE_PATH: ${{ runner.temp }}/lunexia-release.p12
+      ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+      ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+      ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
 
     steps:
       - name: Baixar código
@@ -29,13 +35,19 @@ jobs:
       - name: Configurar Gradle
         uses: gradle/actions/setup-gradle@v4
 
+      - name: Restaurar chave de assinatura
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+        run: |
+          echo "$KEYSTORE_BASE64" | base64 --decode > "$ANDROID_KEYSTORE_PATH"
+          test -s "$ANDROID_KEYSTORE_PATH"
+
       - name: Verificar ambiente
         run: |
-          echo "ANDROID_HOME=$ANDROID_HOME"
           java -version
           ./gradlew --version
 
-      - name: Gerar impressões digitais SHA-1 e SHA-256
+      - name: Verificar assinatura
         run: ./gradlew --no-daemon signingReport
 
       - name: Testar e compilar APK
@@ -44,7 +56,7 @@ jobs:
       - name: Salvar APK
         uses: actions/upload-artifact@v4
         with:
-          name: LUNEXIA-APK-2
+          name: LUNEXIA-APK-0.4.0
           path: app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
           retention-days: 14
