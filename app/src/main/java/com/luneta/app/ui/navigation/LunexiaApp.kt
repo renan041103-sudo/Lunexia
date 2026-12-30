@@ -179,6 +179,25 @@ private fun MyListScreen(modifier: Modifier = Modifier) {
 private fun ProfileScreen(modifier: Modifier = Modifier) {
     val auth = remember { FirebaseAuth.getInstance() }
     val user = auth.currentUser
+    var showProfileManagement by rememberSaveable {
+        mutableStateOf(false)
+    }
+
+    if (showProfileManagement) {
+        Column(modifier = modifier.fillMaxSize()) {
+            TextButton(
+                onClick = { showProfileManagement = false },
+                modifier = Modifier.padding(start = 12.dp, top = 8.dp)
+            ) {
+                Text("← Voltar")
+            }
+
+            ProfileManagementScreen(
+                modifier = Modifier.weight(1f)
+            )
+        }
+        return
+    }
 
     Column(
         modifier = modifier
@@ -219,6 +238,13 @@ private fun ProfileScreen(modifier: Modifier = Modifier) {
             color = LunexiaPurple,
             fontWeight = FontWeight.Medium
         )
+
+        Button(
+            onClick = { showProfileManagement = true },
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Text("Gerenciar perfis")
+        }
 
         Button(
             onClick = { auth.signOut() },
