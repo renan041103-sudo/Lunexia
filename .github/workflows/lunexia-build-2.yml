@@ -1,4 +1,3 @@
-
 name: LUNEXIA - Build APK 2
 
 on:
@@ -41,6 +40,7 @@ jobs:
         run: |
           echo -n "$KEYSTORE_BASE64" | base64 --decode > "$ANDROID_KEYSTORE_PATH"
           ls -l "$ANDROID_KEYSTORE_PATH"
+          sha256sum "$ANDROID_KEYSTORE_PATH"
           openssl pkcs12 -info -in "$ANDROID_KEYSTORE_PATH" -noout -passin env:ANDROID_KEYSTORE_PASSWORD
 
       - name: Verificar ambiente
