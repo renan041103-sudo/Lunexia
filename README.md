@@ -17,7 +17,7 @@ Plataforma de streaming para Android e Google TV, desenvolvida em Kotlin e Jetpa
 
 ## Compilar localmente
 
-Com o Android SDK 35 configurado:
+Com o Android SDK 35 configurado e o arquivo `app/google-services.json` válido para o pacote `com.luneta.app`:
 
 ```bash
 ./gradlew :app:assembleDebug
@@ -30,6 +30,12 @@ Executar os testes unitários:
 ```
 
 O APK de debug é publicado pelo GitHub Actions em **Actions → execução → Artifacts → LUNEXIA-APK**.
+
+## Configuração Firebase no GitHub Actions
+
+O workflow gera `app/google-services.json` durante a execução a partir do secret `GOOGLE_SERVICES_JSON_BASE64`. Baixe a configuração Android do projeto Firebase correto para o pacote `com.luneta.app`, codifique o arquivo em Base64 e cadastre o resultado em **Settings → Secrets and variables → Actions** com esse nome. O conteúdo do arquivo não deve ser commitado.
+
+Em Linux, a codificação em uma única linha pode ser obtida com `base64 -w 0 app/google-services.json`. Em macOS, use `base64 < app/google-services.json | tr -d '\n'`. O secret é obrigatório para os builds; sem ele, o workflow falha com uma mensagem explícita e não cria uma configuração substituta. Pull requests de forks não recebem secrets do repositório e, portanto, não conseguem executar essa etapa.
 
 ## Estrutura principal
 
