@@ -12,7 +12,20 @@
           "package_name": "com.luneta.app"
         }
       },
-      "oauth_client": [],
+      "oauth_client": [
+        {
+          "client_id": "214027263423-ma9pd8puqc49ipcb3v6vg536317nng0b.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.luneta.app",
+            "certificate_hash": "4a91e934bccf470d71c16ed22932f0258d05e8af"
+          }
+        },
+        {
+          "client_id": "214027263423-ttsp7k9qmbo2g8l3i8e6c0t5iht4fdot.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
       "api_key": [
         {
           "current_key": "AIzaSyCWKk_qxsp8c1MhLD_IN2Qi8dYQD-uYRKI"
@@ -20,7 +33,12 @@
       ],
       "services": {
         "appinvite_service": {
-          "other_platform_oauth_client": []
+          "other_platform_oauth_client": [
+            {
+              "client_id": "214027263423-ttsp7k9qmbo2g8l3i8e6c0t5iht4fdot.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
         }
       }
     }
