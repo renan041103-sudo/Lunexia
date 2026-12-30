@@ -1,5 +1,25 @@
+
 .gradle/
 **/build/
 local.properties
 *.iml
 .idea/
+
+# Chaves e certificados
+*.jks
+*.keystore
+*.p12
+*.pfx
+*.pem
+
+# Arquivos de configuração secretos
+.env
+.env.*
+!.env.example
+key.properties
+secrets.properties
+
+# Credenciais de serviços
+service-account*.json
+*-service-account*.json
+credentials*.json
