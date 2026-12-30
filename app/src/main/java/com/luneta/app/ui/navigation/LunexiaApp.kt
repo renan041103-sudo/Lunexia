@@ -3,11 +3,9 @@ package com.luneta.app.ui.navigation
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Favorite
-import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
@@ -24,7 +22,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.luneta.app.data.EmptyCatalogRepository
+import com.luneta.app.data.SampleCatalogRepository
 import com.luneta.app.domain.CatalogItem
 import com.luneta.app.domain.CatalogRepository
 import com.luneta.app.ui.details.DetailsScreen
@@ -36,7 +34,7 @@ import com.luneta.app.ui.theme.LunexiaText
 @Composable
 fun LunexiaApp(
     isTelevision: Boolean,
-    catalogRepository: CatalogRepository = EmptyCatalogRepository(),
+    catalogRepository: CatalogRepository = SampleCatalogRepository(),
 ) {
     var navigationState by rememberSaveable(stateSaver = AppNavigationState.Saver) {
         mutableStateOf(AppNavigationState())
@@ -136,35 +134,13 @@ private fun DestinationContent(
             modifier = modifier,
         )
 
-        AppDestination.SEARCH -> SearchScreen(modifier)
+        AppDestination.SEARCH -> SearchScreen(
+            catalogRepository = catalogRepository,
+            onItemSelected = onItemSelected,
+            modifier = modifier,
+        )
         AppDestination.MY_LIST -> MyListScreen(modifier)
         AppDestination.PROFILE -> ProfileScreen(modifier)
-    }
-}
-
-@Composable
-private fun SearchScreen(modifier: Modifier = Modifier) {
-    var query by rememberSaveable { mutableStateOf("") }
-    androidx.compose.foundation.layout.Column(
-        modifier = modifier
-            .fillMaxSize()
-            .padding(horizontal = 24.dp, vertical = 24.dp),
-    ) {
-        Text(
-            text = "Buscar",
-            color = LunexiaText,
-            fontSize = 28.sp,
-            fontWeight = FontWeight.Bold,
-        )
-        androidx.compose.material3.OutlinedTextField(
-            value = query,
-            onValueChange = { query = it },
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(top = 20.dp),
-            label = { Text("Filmes, séries e animações") },
-            singleLine = true,
-        )
     }
 }
 

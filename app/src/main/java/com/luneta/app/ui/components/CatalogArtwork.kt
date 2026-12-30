@@ -44,7 +44,7 @@ fun CatalogArtwork(
             withContext(Dispatchers.IO) {
                 try {
                     val url = URL(imageUrl)
-                    if (url.protocol != "https" && url.protocol != "http") {
+                    if (url.protocol != "https") {
                         null
                     } else {
                         val connection = url.openConnection().apply {
