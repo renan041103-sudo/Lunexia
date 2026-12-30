@@ -5,6 +5,13 @@ data class CatalogItem(
     val title: String,
     val category: CatalogCategory,
     val synopsis: String = "",
+    val posterUrl: String? = null,
+    val featuredImageUrl: String? = null,
+    val releaseYear: Int? = null,
+    val genres: List<String> = emptyList(),
+    val duration: String? = null,
+    val ageRating: String? = null,
+    val additionalDescription: String? = null,
 )
 
 enum class CatalogCategory(
