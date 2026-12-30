@@ -1,27 +1,19 @@
+
 package com.luneta.app.ui.navigation
 
 import androidx.activity.compose.BackHandler
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.Person
-import androidx.compose.material3.NavigationBar
-import androidx.compose.material3.NavigationBarItem
-import androidx.compose.material3.NavigationRail
-import androidx.compose.material3.NavigationRailItem
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.google.firebase.auth.FirebaseAuth
 import com.luneta.app.data.SampleCatalogRepository
 import com.luneta.app.domain.CatalogItem
 import com.luneta.app.domain.CatalogRepository
@@ -39,43 +31,53 @@ fun LunexiaApp(
     var navigationState by rememberSaveable(stateSaver = AppNavigationState.Saver) {
         mutableStateOf(AppNavigationState())
     }
+
     val selectedDestination = navigationState.destination
+
     val onDestinationSelected: (AppDestination) -> Unit = {
         navigationState = navigationState.selectDestination(it)
     }
+
     val onBackFromDetails = { navigationState = navigationState.goBack() }
 
-    BackHandler(enabled = navigationState.selectedItem != null, onBack = onBackFromDetails)
+    BackHandler(
+        enabled = navigationState.selectedItem != null,
+        onBack = onBackFromDetails
+    )
 
     if (isTelevision) {
         Row(modifier = Modifier.fillMaxSize()) {
-            NavigationRail(
-                containerColor = LunexiaBackground,
-            ) {
+            NavigationRail(containerColor = LunexiaBackground) {
                 Text(
                     text = "L",
                     color = LunexiaPurple,
                     fontSize = 26.sp,
                     fontWeight = FontWeight.ExtraBold,
-                    modifier = Modifier.padding(vertical = 18.dp),
+                    modifier = Modifier.padding(vertical = 18.dp)
                 )
+
                 AppDestination.entries.forEach { destination ->
                     NavigationRailItem(
                         selected = selectedDestination == destination,
                         onClick = { onDestinationSelected(destination) },
-                        icon = { androidx.compose.material3.Icon(destination.icon, destination.title) },
-                        label = { Text(destination.title) },
+                        icon = {
+                            Icon(destination.icon, destination.title)
+                        },
+                        label = { Text(destination.title) }
                     )
                 }
             }
+
             DestinationContent(
                 destination = selectedDestination,
                 catalogRepository = catalogRepository,
                 onExplore = { onDestinationSelected(AppDestination.SEARCH) },
                 selectedItem = navigationState.selectedItem,
-                onItemSelected = { navigationState = navigationState.openDetails(it) },
+                onItemSelected = {
+                    navigationState = navigationState.openDetails(it)
+                },
                 onBack = onBackFromDetails,
-                modifier = Modifier.weight(1f),
+                modifier = Modifier.weight(1f)
             )
         }
     } else {
@@ -88,24 +90,28 @@ fun LunexiaApp(
                             NavigationBarItem(
                                 selected = selectedDestination == destination,
                                 onClick = { onDestinationSelected(destination) },
-                                icon = { androidx.compose.material3.Icon(destination.icon, destination.title) },
-                                label = { Text(destination.title) },
+                                icon = {
+                                    Icon(destination.icon, destination.title)
+                                },
+                                label = { Text(destination.title) }
                             )
                         }
                     }
                 }
-            },
+            }
         ) { innerPadding ->
             DestinationContent(
                 destination = selectedDestination,
                 catalogRepository = catalogRepository,
                 onExplore = { onDestinationSelected(AppDestination.SEARCH) },
                 selectedItem = navigationState.selectedItem,
-                onItemSelected = { navigationState = navigationState.openDetails(it) },
+                onItemSelected = {
+                    navigationState = navigationState.openDetails(it)
+                },
                 onBack = onBackFromDetails,
                 modifier = Modifier
                     .fillMaxSize()
-                    .padding(innerPadding),
+                    .padding(innerPadding)
             )
         }
     }
@@ -122,7 +128,11 @@ private fun DestinationContent(
     modifier: Modifier = Modifier,
 ) {
     if (selectedItem != null) {
-        DetailsScreen(item = selectedItem, onBack = onBack, modifier = modifier)
+        DetailsScreen(
+            item = selectedItem,
+            onBack = onBack,
+            modifier = modifier
+        )
         return
     }
 
@@ -131,51 +141,93 @@ private fun DestinationContent(
             catalogRepository = catalogRepository,
             onExplore = onExplore,
             onItemSelected = onItemSelected,
-            modifier = modifier,
+            modifier = modifier
         )
 
         AppDestination.SEARCH -> SearchScreen(
             catalogRepository = catalogRepository,
             onItemSelected = onItemSelected,
-            modifier = modifier,
+            modifier = modifier
         )
+
         AppDestination.MY_LIST -> MyListScreen(modifier)
+
         AppDestination.PROFILE -> ProfileScreen(modifier)
     }
 }
 
 @Composable
 private fun MyListScreen(modifier: Modifier = Modifier) {
-    androidx.compose.foundation.layout.Column(modifier = modifier.fillMaxSize()) {
+    Column(modifier = modifier.fillMaxSize()) {
         Text(
             text = "Minha lista",
             color = LunexiaText,
             fontSize = 28.sp,
             fontWeight = FontWeight.Bold,
-            modifier = Modifier.padding(horizontal = 24.dp, vertical = 24.dp),
+            modifier = Modifier.padding(horizontal = 24.dp, vertical = 24.dp)
         )
+
         com.luneta.app.ui.components.EmptyState(
             title = "Sua lista está vazia",
             message = "Os títulos salvos por você vão aparecer aqui.",
-            icon = Icons.Filled.Favorite,
+            icon = Icons.Filled.Favorite
         )
     }
 }
 
 @Composable
 private fun ProfileScreen(modifier: Modifier = Modifier) {
-    androidx.compose.foundation.layout.Column(modifier = modifier.fillMaxSize()) {
+    val auth = remember { FirebaseAuth.getInstance() }
+    val user = auth.currentUser
+
+    Column(
+        modifier = modifier
+            .fillMaxSize()
+            .padding(24.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp)
+    ) {
         Text(
-            text = "Perfil",
+            text = "Meu perfil",
             color = LunexiaText,
             fontSize = 28.sp,
-            fontWeight = FontWeight.Bold,
-            modifier = Modifier.padding(horizontal = 24.dp, vertical = 24.dp),
+            fontWeight = FontWeight.Bold
         )
-        com.luneta.app.ui.components.EmptyState(
-            title = "Entre na sua conta",
-            message = "A autenticação será adicionada em uma etapa futura.",
-            icon = Icons.Filled.Person,
+
+        Icon(
+            imageVector = Icons.Filled.Person,
+            contentDescription = "Avatar",
+            tint = LunexiaPurple,
+            modifier = Modifier.size(64.dp)
         )
+
+        Text(
+            text = user?.displayName ?: "Usuário LUNEXIA",
+            color = LunexiaText,
+            fontSize = 21.sp,
+            fontWeight = FontWeight.Bold
+        )
+
+        Text(
+            text = user?.email ?: "E-mail não disponível",
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+
+        HorizontalDivider()
+
+        Text(
+            text = "Conta conectada",
+            color = LunexiaPurple,
+            fontWeight = FontWeight.Medium
+        )
+
+        Button(
+            onClick = { auth.signOut() },
+            modifier = Modifier.fillMaxWidth(),
+            colors = ButtonDefaults.buttonColors(
+                containerColor = MaterialTheme.colorScheme.error
+            )
+        ) {
+            Text("Sair da conta")
+        }
     }
 }
