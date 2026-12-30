@@ -35,12 +35,13 @@ jobs:
       - name: Configurar Gradle
         uses: gradle/actions/setup-gradle@v4
 
-      - name: Restaurar chave de assinatura
+      - name: Restaurar e verificar chave
         env:
           KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
         run: |
-          echo "$KEYSTORE_BASE64" | base64 --decode > "$ANDROID_KEYSTORE_PATH"
-          test -s "$ANDROID_KEYSTORE_PATH"
+          echo -n "$KEYSTORE_BASE64" | base64 --decode > "$ANDROID_KEYSTORE_PATH"
+          ls -l "$ANDROID_KEYSTORE_PATH"
+          openssl pkcs12 -info -in "$ANDROID_KEYSTORE_PATH" -noout -passin env:ANDROID_KEYSTORE_PASSWORD
 
       - name: Verificar ambiente
         run: |
