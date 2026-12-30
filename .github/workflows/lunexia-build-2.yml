@@ -1,3 +1,4 @@
+
 name: LUNEXIA - Build APK 2
 
 on:
@@ -33,11 +34,12 @@ jobs:
           java -version
           ./gradlew --version
 
-      - name: Ver SHA-1 do APK
-        run: ./gradlew --no-daemon signingReport
-
       - name: Testar e compilar APK
         run: ./gradlew --no-daemon --stacktrace testDebugUnitTest assembleDebug
+
+      - name: Ver SHA-1 do APK
+        run: |
+          ./gradlew --no-daemon signingReport
 
       - name: Salvar APK
         uses: actions/upload-artifact@v4
