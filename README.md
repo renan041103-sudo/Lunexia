@@ -8,7 +8,7 @@ Plataforma de streaming para Android e Google TV, desenvolvida em Kotlin e Jetpa
 - Cards clicáveis e tela de detalhes com os metadados disponíveis; imagens são opcionais e o catálogo continua vazio por padrão.
 - Navegação para Início, Buscar, Minha lista e Perfil, adaptada para celular e Google TV.
 - O catálogo começa vazio; nenhum filme ou série demonstrativo é apresentado como conteúdo real.
-- Os contratos de dados, autenticação e reprodução estão isolados para futuras integrações com Google Drive, autenticação e Media3. Essas integrações ainda não estão habilitadas.
+- Os contratos de dados, autenticação e reprodução estão isolados para futuras integrações com Google Drive e Media3. Firebase Auth, Firestore e App Check ainda não têm integração de runtime: as dependências estão declaradas, mas não há implementação conectada às telas ou ao catálogo.
 
 ## Requisitos
 
@@ -34,7 +34,7 @@ O APK de debug é publicado pelo GitHub Actions em **Actions → execução → 
 
 ## Configuração Firebase no GitHub Actions
 
-O workflow gera `app/google-services.json` durante a execução a partir do secret `GOOGLE_SERVICES_JSON_BASE64`. Baixe a configuração Android do projeto Firebase correto para o pacote `com.luneta.app`, codifique o arquivo em Base64 e cadastre o resultado em **Settings → Secrets and variables → Actions** com esse nome. O conteúdo do arquivo não deve ser commitado.
+O workflow único gera `app/google-services.json` durante a execução a partir do secret `GOOGLE_SERVICES_JSON_BASE64`. Baixe a configuração Android do projeto Firebase correto para o pacote `com.luneta.app`, codifique o arquivo em Base64 e cadastre o resultado em **Settings → Secrets and variables → Actions** com esse nome. O conteúdo do arquivo não deve ser commitado.
 
 Em Linux, a codificação em uma única linha pode ser obtida com `base64 -w 0 app/google-services.json`. Em macOS, use `base64 < app/google-services.json | tr -d '\n'`. O secret é obrigatório para os builds; sem ele, o workflow falha com uma mensagem explícita e não cria uma configuração substituta. Pull requests de forks não recebem secrets do repositório e, portanto, não conseguem executar essa etapa.
 

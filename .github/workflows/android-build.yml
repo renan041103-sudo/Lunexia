@@ -5,9 +5,11 @@ on:
   workflow_dispatch:
   push:
     branches:
+      - integration/lunexia-android-tv
       - main
   pull_request:
     branches:
+      - integration/lunexia-android-tv
       - main
 
 permissions:
