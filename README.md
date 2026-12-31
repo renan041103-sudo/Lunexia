@@ -5,6 +5,7 @@ Plataforma de streaming para Android e Google TV, desenvolvida em Kotlin e Jetpa
 ## Estado atual
 
 - Tela inicial com identidade preta, roxa e vermelha, banner cinematográfico e seções para filmes, séries, animações e continuar assistindo.
+- Cards clicáveis e tela de detalhes com os metadados disponíveis; imagens são opcionais e o catálogo continua vazio por padrão.
 - Navegação para Início, Buscar, Minha lista e Perfil, adaptada para celular e Google TV.
 - O catálogo começa vazio; nenhum filme ou série demonstrativo é apresentado como conteúdo real.
 - Os contratos de dados, autenticação e reprodução estão isolados para futuras integrações com Google Drive, autenticação e Media3. Essas integrações ainda não estão habilitadas.
@@ -39,7 +40,8 @@ app/src/main/java/com/luneta/app/
 ├── data/       # Repositórios e fontes de dados
 ├── domain/     # Modelos e contratos de catálogo, autenticação e reprodução
 └── ui/
-    ├── components/ # Banner e componentes compartilhados
+    ├── components/ # Banner, cards, arte e componentes compartilhados
+    ├── details/    # Tela de detalhes do catálogo
     ├── home/       # Tela inicial e seções do catálogo
     ├── navigation/ # Navegação por celular e Google TV
     └── theme/      # Tema LUNEXIA

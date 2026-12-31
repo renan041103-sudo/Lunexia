@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "214027263423",
+    "project_id": "lunexia-fcd4b",
+    "storage_bucket": "lunexia-fcd4b.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:214027263423:android:411333f02663651072550a",
+        "android_client_info": {
+          "package_name": "com.luneta.app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCWKk_qxsp8c1MhLD_IN2Qi8dYQD-uYRKI"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
